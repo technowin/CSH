@@ -148,7 +148,8 @@ def _build_records(as_of):
             }
             for k in COUNT_FIELDS:
                 rec[k] = int(row[k] or 0) if row else 0
-            records.append({k: rec[k] for k in FIELDS})   # enforce field order
+            if any(rec[k] > 0 for k in COUNT_FIELDS):
+                records.append({k: rec[k] for k in FIELDS})   # enforce field order
     return records
 
 
