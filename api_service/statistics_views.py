@@ -4,8 +4,8 @@ CIDCO Service Statistics API  (api_service/statistics_views.py)
 GET/POST  /api/v1/cidco/service-statistics/?as_of_date=YYYY-MM-DD   (as_of_date optional)
 
 Follows the conventions of the existing COPAS/BPMS endpoints:
-  * ClientJWTAuthentication + IsAuthenticated (token from obtain_client_token)
-  * {"status": True/False, "message": ...} response envelope
+  * ClientBasicAuthentication + IsAuthenticated
+  * JSON array response containing the statistics records
   * errors logged through stp_error_log
 """
 import logging
@@ -21,7 +21,7 @@ from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 
 from Account.db_utils import callproc
-from api_service.authentication import ClientJWTAuthentication
+from api_service.authentication import ClientBasicAuthentication
 
 logger = logging.getLogger(__name__)
 
@@ -33,7 +33,7 @@ DIVISION = 6                                    # Konkan
 PERIOD_START = date(2026, 4, 1)                 # counts are cumulative from here
 DISTRICTS = [520, 528, 517, 529, 519, 518, 990]  # Raigarh, Ratnagiri, Thane, Sindhudurg,
                                                  # Mumbai City, Mumbai Suburban, Palghar
-SOURCES = ["D", "U"]                             # D = CIDCO data, U = Aaple Sarkar data
+SOURCE = "D"                                    # CIDCO data
 
 # The 15 response fields, in the order required by the specification
 FIELDS = [
@@ -48,24 +48,80 @@ COUNT_FIELDS = FIELDS[5:13]
 # Service registry. One entry per service that has a finished, validated procedure.
 #   proc:   stored procedure that takes the as-of date and returns one row per
 #           district with the 15 API fields in FIELDS order.
-#   source: the ApplicationSource the procedure's counts belong to. The other
-#           source is returned as zero rows until a procedure exists for it.
-# Add 8353, 8291, 8290, 8354 here as their procedures are completed.
+#   database_alias: Django database alias containing this service's tables and
+#                   its statistics procedure.
+#   source: the ApplicationSource the procedure's counts belong to.
 # ----------------------------------------------------------------------------
 SERVICES = [
-    {"id": 8289, "proc": "stp_service_statistics_8289", "source": "D"},
+    {
+        "id": 8354,
+        "proc": "stp_service_statistics_8354",
+        "database_alias": "5",  # Product Approval
+        "source": "D",
+    },
+    {
+        "id": 8353,
+        "proc": "stp_service_statistics_8353",
+        "database_alias": "4",  # Contractor Registration
+        "source": "D",
+    },
+    {
+        "id": 8291,
+        "proc": "stp_service_statistics_8291",
+        "database_alias": "2",  # Tree Cutting
+        "source": "D",
+    },
+    {
+        "id": 8290,
+        "proc": "stp_service_statistics_8290",
+        "database_alias": "3",  # Tree Trimming
+        "source": "D",
+    },
+    {
+        "id": 8289,
+        "proc": "stp_service_statistics_8289",
+        "database_alias": "1",  # Drainage Connection
+        "source": "D",
+    },
+   
+    
 ]
 
 
-def _fetch_by_district(svc, as_of):
-    """Call the service's stored procedure and return {district_code: row_dict}.
+# def _fetch_by_district(svc, as_of):
+#     """Call the service's stored procedure and return {district_code: row_dict}.
 
-    callproc returns plain tuples, so columns are mapped by position using FIELDS.
-    """
+#     callproc returns plain tuples, so columns are mapped by position using FIELDS.
+#     Returns an empty dict (all-zero counts) if the procedure does not yet exist,
+#     so the endpoint stays live while procedures are being rolled out incrementally.
+#     """
+#     try:
+#         rows = callproc(
+#             svc["proc"],
+#             [as_of.isoformat()],
+#             database_alias=svc["database_alias"],
+#         ) or []
+#     except Exception as e:
+#         error_msg = str(e)
+#         if "does not exist" in error_msg or "1305" in error_msg:
+#             logger.warning(
+#                 "Stored procedure '%s' not found in database alias '%s' — "
+#                 "returning zero counts. Create the procedure to populate real data.",
+#                 svc["proc"], svc["database_alias"],
+#             )
+#             return {}
+#         raise  # re-raise unexpected DB errors so the view's except block can log them
+#     result = {}
+#     for r in rows:
+#         row = dict(zip(FIELDS, r))
+#         result[int(row["District"])] = row
+#     return result
+
+def _fetch_by_district(svc, as_of):
     rows = callproc(
         svc["proc"],
         [as_of.isoformat()],
-        database_alias="default",
+        database_alias=svc["database_alias"],
     ) or []
     result = {}
     for r in rows:
@@ -75,30 +131,30 @@ def _fetch_by_district(svc, as_of):
 
 
 def _build_records(as_of):
-    """One record per Service x District x Taluka(0) x ApplicationSource."""
+    """One record per Service x District x Taluka(0) for the configured source."""
     records = []
     for svc in SERVICES:
         found = _fetch_by_district(svc, as_of)
         for district in DISTRICTS:
-            for source in SOURCES:
-                row = found.get(district) if source == svc["source"] else None
-                rec = {
-                    "Department": DEPARTMENT,
-                    "Service": svc["id"],
-                    "Division": DIVISION,
-                    "District": district,
-                    "Taluka": 0,
-                    "PaymentMode": "NA",
-                    "ApplicationSource": source,
-                }
-                for k in COUNT_FIELDS:
-                    rec[k] = int(row[k] or 0) if row else 0
+            row = found.get(district)
+            rec = {
+                "Department": DEPARTMENT,
+                "Service": svc["id"],
+                "Division": DIVISION,
+                "District": district,
+                "Taluka": 0,
+                "PaymentMode": "NA",
+                "ApplicationSource": svc.get("source", SOURCE),
+            }
+            for k in COUNT_FIELDS:
+                rec[k] = int(row[k] or 0) if row else 0
+            if any(rec[k] > 0 for k in COUNT_FIELDS):
                 records.append({k: rec[k] for k in FIELDS})   # enforce field order
     return records
 
 
 @api_view(["GET", "POST"])
-@authentication_classes([ClientJWTAuthentication])
+@authentication_classes([ClientBasicAuthentication])
 @permission_classes([IsAuthenticated])
 @renderer_classes([JSONRenderer])
 def service_statistics(request):
@@ -130,18 +186,7 @@ def service_statistics(request):
 
         records = _build_records(as_of)
 
-        return Response(
-            {
-                "status": True,
-                "message": "Service statistics fetched successfully.",
-                "department": DEPARTMENT,
-                "period_from": PERIOD_START.isoformat(),
-                "as_of_date": as_of.isoformat(),
-                "record_count": len(records),
-                "data": records,
-            },
-            status=status.HTTP_200_OK,
-        )
+        return Response(records, status=status.HTTP_200_OK)
 
     except Exception as e:
         try:
