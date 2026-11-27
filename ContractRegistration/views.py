@@ -494,7 +494,7 @@ def citizen_crate_cr(request):
             message = request.session.pop("message", None)
             form_data = request.session.pop("form_data", None)
             ContractorType = parameter_master.objects.filter(
-                parameter_id__in=[23, 24, 25, 26]
+                parameter_name__in=["contractor Type"]
             ).values_list("parameter_value", "parameter_value")
 
             return render(
