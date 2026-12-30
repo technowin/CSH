@@ -23,6 +23,7 @@ from django.utils import timezone
 from datetime import timedelta
 from django.http import Http404
 from CSH.access_control import no_direct_access
+from api_service.dashboard_api import notify_status_change
 
 # Create your views here.
 import logging
@@ -65,6 +66,7 @@ def index(request):
 
 @login_required 
 @no_direct_access    
+@notify_status_change
 def matrix_flow(request):
     docs,label,input,data = [],[],[],[]
     form_id,context,wf_id,sf,f,sb,rb,rb1  = '','','','','','','',''
