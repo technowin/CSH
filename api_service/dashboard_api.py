@@ -34,7 +34,7 @@ from TreeTrimming.models import (
     workflow_details as tree_trimming_workflow_details,
 )
 
-STATUS_API_URL = "http://127.0.0.1:9000/"
+STATUS_API_URL = "http://15.206.19.108:9000/"
 STATUS_API_USERNAME = "test"
 STATUS_API_PASSWORD = "test"
 
