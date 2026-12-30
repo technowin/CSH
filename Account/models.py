@@ -237,3 +237,17 @@ class APIClient(models.Model):
 
     def __str__(self):
         return self.client_id
+
+
+class StatusApiLog(models.Model):
+    request_no = models.CharField(max_length=100, blank=True)
+    service_id = models.CharField(max_length=20, blank=True)
+    outcome = models.CharField(max_length=10)   # SUCCESS / REJECTED / FAILED / SKIPPED
+    http_status = models.IntegerField(null=True, blank=True)
+    request_body = models.TextField(blank=True)
+    response_body = models.TextField(blank=True)
+    error = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "tbl_status_api_log"

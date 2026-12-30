@@ -23,7 +23,7 @@ from django.shortcuts import redirect
 from django.http import Http404, HttpResponse 
 from CSH.access_control import no_direct_access
 from django.db.models import Q
-
+from api_service.dashboard_api import notify_status_change
 # Create your views here.
 import logging
 logger = logging.getLogger(__name__)
@@ -58,7 +58,8 @@ def index_pa(request):
          return render(request,'ProductApproval/index.html', context)
 
 @login_required 
-@no_direct_access  
+@no_direct_access        
+@notify_status_change
 def matrix_flow_pa(request):
     docs,label,input,data = [],[],[],[]
     form_id,context,wf_id,sf,f,sb,rb,rb1  = '','','','','','','',''

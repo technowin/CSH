@@ -26,9 +26,11 @@ from datetime import timedelta
 import logging
 logger = logging.getLogger(__name__)
 from CSH.access_control import no_direct_access
+from api_service.dashboard_api import notify_status_change
 
 @login_required 
 @no_direct_access
+@notify_status_change
 def index_tt(request):
     pre_url = request.META.get('HTTP_REFERER')
     header, data = [], []
