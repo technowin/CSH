@@ -191,7 +191,7 @@ ALLOWED_HOSTS = [
 
 # ==================== CORS SETTINGS ====================
 CORS_ALLOWED_ORIGINS = [
-    'http://13.202.157.7',
+    'http://13.202.157.7', 
     'https://push3.aclgateway.com',
     'http://localhost:8000',
     'http://127.0.0.1:8000',
