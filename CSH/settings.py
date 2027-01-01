@@ -211,7 +211,7 @@ CSRF_TRUSTED_ORIGINS = [
     'http://13.202.157.7',
     'http://push3.aclgateway.com',
     'http://3.7.229.137',
-    "http://15.206.19.108:8050",
+    'http://15.206.19.108:8050',
     'http://rtsengser.cidcoindia.com',
     'http://localhost',
     'http://127.0.0.1',
@@ -346,23 +346,23 @@ CELERY_BEAT_SCHEDULE = {
     },
 }
 
-# LOGGING = {
-#     'version': 1,
-#     'disable_existing_loggers': False,
-#     'handlers': {
-#         'file': {
-#             'level': 'WARNING',
-#             'class': 'logging.FileHandler',
-#             # 'filename': os.path.join(BASE_DIR, 'D:/Python Project/CSH Logs', 'django.log'),  
-#             'filename': os.path.join(BASE_DIR, '/home/ubuntu/CSH Logs', 'django.log'),  
-#             # 'filename': os.path.join(BASE_DIR, '/home/services/CSH Logs', 'django.log'),  
-#         },
-#     },
-#     'loggers': {
-#         'django': {
-#             'handlers': ['file'],
-#             'level': 'WARNING',
-#             'propagate': True,
-#         },
-#     },
-# }
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'file': {
+            'level': 'WARNING',
+            'class': 'logging.FileHandler',
+            # 'filename': os.path.join(BASE_DIR, 'D:/Python Project/CSH Logs', 'django.log'),  
+            'filename': os.path.join(BASE_DIR, '/home/ubuntu/CSH Logs', 'django.log'),  
+            # 'filename': os.path.join(BASE_DIR, '/home/services/CSH Logs', 'django.log'),  
+        },
+    },
+    'loggers': {
+        'django': {
+            'handlers': ['file'],
+            'level': 'WARNING',
+            'propagate': True,
+        },
+    },
+}
