@@ -13,6 +13,7 @@ from Account.serializers import *
 import Db 
 import bcrypt
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.csrf import ensure_csrf_cookie
 # from .models import SignUpModel
 # from .forms import SignUpForm
 from CSH.encryption import *
@@ -63,6 +64,7 @@ def get_client_ip(request):
         return x_forwarded_for.split(',')[0].strip()
     return request.META.get('REMOTE_ADDR')
 
+@ensure_csrf_cookie
 def Login(request):
     try:
         if request.method == "GET":
@@ -128,6 +130,7 @@ def Login(request):
 #         callproc("stp_error_log", [fun, str(e), request.user.id])
 #         messages.error(request, 'Oops...! Something went wrong!')
 
+@ensure_csrf_cookie
 def services(request):
     try:
         if request.method == "GET":
