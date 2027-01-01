@@ -208,10 +208,15 @@ CSRF_TRUSTED_ORIGINS = [
     'http://127.0.0.1:8000',
     'http://localhost',
     'http://127.0.0.1',
+    'https://rtsengser.cidcoindia.com',
     'http://13.202.157.7',
+    'https://13.202.157.7',
     'http://push3.aclgateway.com',
+    'https://push3.aclgateway.com',
     'http://3.7.229.137',
+    'https://3.7.229.137',
     'http://15.206.19.108:8050',
+    'https://15.206.19.108:8050',
     'http://rtsengser.cidcoindia.com',
     'http://localhost',
     'http://127.0.0.1',
@@ -269,7 +274,7 @@ AUTO_LOGOUT = {
 }
 
 USE_X_FORWARDED_HOST = True
-SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'http')
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 # ==================== SECURITY HEADERS ====================
 X_FRAME_OPTIONS = 'DENY'

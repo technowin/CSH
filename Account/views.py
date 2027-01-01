@@ -63,7 +63,6 @@ def get_client_ip(request):
         return x_forwarded_for.split(',')[0].strip()
     return request.META.get('REMOTE_ADDR')
 
-@csrf_exempt
 def Login(request):
     try:
         if request.method == "GET":
@@ -82,12 +81,7 @@ def Login(request):
                 messages.error(request, 'Your account has been deactivated. Please contact the administrator.')
                 return redirect('Login')
             
-            # ✅ CRITICAL FIX: Create new session BEFORE login
-            # This ensures fresh session for the authenticated user
-            request.session.flush()  # Clear existing session first
-            request.session.create()  # Create new empty session
-
-            # ✅ login user
+            # Django rotates the session key and CSRF token when login() is called.
             login(request, user)
 
             # ✅ store only what is needed
