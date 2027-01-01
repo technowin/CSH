@@ -18,7 +18,7 @@ SECRET_KEY1 = '5pQsZXhU8vKyv7GxThldGn_JLK9UXVYyZD3GwQxsztY='
 
 # SECURITY WARNING: don't run with debug turned on in production!
 # DEBUG = True  # Set to True for debugging, then change to False for production
-DEBUG = False  # For production
+DEBUG = True # For production
 
 # ==================== APPLICATION DEFINITION ====================
 INSTALLED_APPS = [
@@ -243,6 +243,7 @@ SESSION_COOKIE_SAMESITE = 'Lax'
 CSRF_COOKIE_HTTPONLY = False
 CSRF_COOKIE_SAMESITE = 'Lax'
 CSRF_USE_SESSIONS = False
+
 
 AUTH_USER_MODEL = 'Account.CustomUser'
 
